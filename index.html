@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Last Passenger">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>The Last Passenger</title>
+<style>
+:root{--bg:#0b1020;--panel:#141a30;--panel2:#1c2340;--ink:#e8ecf8;--dim:#8f98b8;--amber:#f5b54a;--red:#ff6b6b;--green:#5fd39a;--line:#2a3358}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+header{padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;background:#0d1328;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px}
+.clock{font:700 22px ui-monospace,Menlo,monospace;color:var(--amber)}
+.left{font-size:12px;color:var(--dim);white-space:nowrap}
+.timebar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.timebar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red))}
+.flight{font-size:11px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 24px}
+nav{display:flex;border-top:1px solid var(--line);background:#0d1328;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--dim);padding:8px 0 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button .ic{font-size:22px;line-height:1.1}
+nav button.on{color:var(--amber)}
+.badge{position:absolute;top:3px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:9px;font-size:10px;min-width:17px;padding:1px 5px;line-height:15px}
+h2{font-size:20px;margin:0 0 6px}
+h3{font-size:15px;margin:18px 0 8px;color:var(--amber);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0 0 10px}
+.dim{color:var(--dim)}
+.small{font-size:13px}
+.hint{font-size:13px;color:var(--dim);text-align:center;margin:0 0 12px}
+/* plane */
+.plane{max-width:330px;margin:0 auto;background:#161d3b;border-radius:150px 150px 46px 46px;padding:62px 14px 18px;border:2px solid #2c3766;position:relative}
+.cockpit{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.1em;margin-bottom:8px}
+.zone{display:flex;gap:8px;margin:8px 0}
+.spot{flex:1;background:var(--panel2);border:1px solid #39457c;border-radius:10px;padding:9px 4px;text-align:center;font-size:12.5px;position:relative;line-height:1.25}
+.spot .e{font-size:20px;display:block}
+.row{display:grid;grid-template-columns:16px repeat(3,1fr) 20px repeat(3,1fr);gap:5px;align-items:center;margin:5px 0}
+.rn{font-size:10px;color:var(--dim);text-align:center}
+.seat{aspect-ratio:1/1.08;border-radius:9px 9px 5px 5px;background:#232b50;border:1px solid #303a68;font-size:19px;display:flex;align-items:center;justify-content:center;position:relative;padding:0}
+.seat.p{opacity:.35;font-size:13px}
+.seat.sus{background:#2c3768;border:2px solid var(--amber)}
+.seat.vic{background:#53202f;border:2px solid var(--red)}
+.seat.you{background:#1c4535;border:2px solid var(--green);font-size:11px;font-weight:700}
+.dot{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--amber);border:2px solid #161d3b}
+.chk{position:absolute;bottom:-5px;right:-5px;font-size:10px;background:var(--green);color:#06210f;border-radius:50%;width:15px;height:15px;line-height:15px;text-align:center;font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--dim);margin:14px 0 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.person{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;position:relative}
+.face{font-size:38px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border-radius:50%;flex:none}
+.person b{display:block}
+.newq{position:absolute;top:10px;right:12px;font-size:11px;background:var(--amber);color:#2a1a00;border-radius:8px;padding:1px 7px;font-weight:700}
+.clue{background:#f3ead2;color:#2a2418;border-radius:10px;padding:11px 12px;margin-bottom:10px;width:100%;text-align:left;border:3px solid transparent;position:relative;font-size:14px;line-height:1.4;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.clue b{display:block;font-size:15px;margin-bottom:3px}
+.clue.sel{border-color:var(--amber);transform:scale(.98)}
+.clue .tag{position:absolute;top:8px;right:10px;font-size:10px;color:#8a7a55;text-transform:uppercase;letter-spacing:.05em}
+.ded{background:#1d2a4a;border-left:4px solid var(--green);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.ded b{color:var(--green);display:block}
+.btn{display:block;width:100%;background:var(--amber);color:#241600;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;margin-top:10px}
+.btn:disabled{opacity:.4}
+.btn2{display:block;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;margin-top:8px;text-align:left}
+.btn2 .cost{float:right;color:var(--dim);font-size:13px}
+.btn2.asked{opacity:.55}
+.qa{margin:10px 0 14px}
+.q{color:var(--amber);font-weight:600;margin-bottom:4px;font-size:14px}
+.a{background:var(--panel2);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:9px 13px;font-size:14px}
+.chip.on{background:var(--amber);color:#241600;border-color:var(--amber);font-weight:700}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:10}
+#sheet.open{display:flex}
+#sheet .in{background:var(--panel);width:100%;max-width:640px;margin:0 auto;max-height:88vh;max-height:88dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.close{float:right;background:var(--panel2);border:0;border-radius:50%;width:32px;height:32px;font-size:16px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);background:#232c52;color:var(--amber);border:1px solid var(--amber);box-shadow:0 6px 20px rgba(0,0,0,.5);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+/* intro */
+.intro{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 22px calc(env(safe-area-inset-bottom) + 30px);overflow-y:auto;height:100%}
+.title{font-size:34px;font-weight:800;line-height:1.05;margin:10px 0 4px;letter-spacing:-.01em}
+.title span{color:var(--amber)}
+.stars{font-size:40px;letter-spacing:4px;text-align:center;margin:8px 0}
+.res{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* =========================  CASE DATA  ========================= */
+const TOTAL = 360, SEARCH_COST = 20, ASK_COST = 15, START_MIN = 60; // 01:00 → 07:00
+
+const SUS = {
+  okafor:{name:"Dr. Imani Okafor", seat:"14A", face:"👩🏾‍⚕️", role:"Pharmacologist",
+    bio:"Flying to a medical conference. Sat in the window seat of Hale’s row and was the first to check his pulse."},
+  reyes:{name:"Marcus Reyes", seat:"15D", face:"👨🏽‍💼", role:"Ex-business partner",
+    bio:"Co-founded Hale Dynamics with Victor, then got pushed out. Sitting just across the aisle."},
+  sofia:{name:"Sofia Lindqvist", seat:"Crew", face:"👩🏼‍✈️", role:"Cabin crew",
+    bio:"Ran the forward galley all night. She found Hale slumped over and raised the alarm."},
+  cho:{name:"Daniel Cho", seat:"13C", face:"🧑🏻‍💻", role:"Investigative journalist",
+    bio:"Sitting right in front of Hale. Has been writing about Hale Dynamics for months."},
+  elena:{name:"Elena Vasquez", seat:"16C", face:"👩🏻‍💼", role:"Hale’s assistant",
+    bio:"Victor Hale’s executive assistant for six years. Sitting two rows behind him."}
+};
+
+const CLUES = {
+  cup:{icon:"🥤", name:{A:"Teacup on Hale’s tray",B:"Whiskey tumbler",C:"Empty water bottle"},
+    text:{A:"A chamomile teacup on Hale’s tray. There’s a bitter white film at the bottom.",
+          B:"A whiskey tumbler on Hale’s tray, nearly empty. There’s a cloudy swirl in the last drop.",
+          C:"An empty water bottle on Hale’s tray. Under the cap is a tiny hole, as if a needle went through it."}},
+  notepad:{icon:"📝", name:"Hale’s notepad",
+    text:{A:"Last line, in Hale’s handwriting: “Monday: HR + audit → E. Clean break.”",
+          B:"Last line, in Hale’s handwriting: “M. keeps pushing to settle. Never. The patents are MINE.”",
+          C:"Last line, in Hale’s handwriting: “Kestrel called AGAIN. Tell them the prototype is not for sale.”"}},
+  pills:{icon:"💊", name:"Dr. Okafor’s sleeping pills",
+    text:{A:"A bottle of zolpidem (a sleeping pill) prescribed to Dr. Okafor. Label says 12 tablets. You count 8.",
+          B:"A bottle of zolpidem prescribed to Dr. Okafor. Label says 12 tablets. You count 12. Nothing missing.",
+          C:"A bottle of zolpidem prescribed to Dr. Okafor. Label says 12 tablets. You count 12. Nothing missing."}},
+  notes:{icon:"📓", name:"Cho’s reporter notebook",
+    text:{A:"“Source E.V.: scared. Says Hale plans to make her the scapegoat for the accounting fraud.”",
+          B:"“Inside source has gone quiet. Hale’s patents: who REALLY filed them? Ask Reyes.”",
+          C:"“Kestrel Ventures is circling Hale’s prototype chip. Rumor: they’ve bought someone on the inside.”"}},
+  lawsuit:{icon:"⚖️", name:"Court papers",
+    text:{A:"Reyes v. Hale. Marcus claims Victor stole the patents for their chip design. Lots of angry notes in the margins.",
+          B:"Reyes v. Hale. Marcus claims Victor stole the patents for their chip design. A sticky note reads: “Without the originals, I lose.”",
+          C:"Reyes v. Hale. Marcus claims Victor stole the patents for their chip design. Lots of angry notes in the margins."}},
+  drinklog:{icon:"📋", name:"Galley service log",
+    text:{A:"“00:05 – 14C chamomile tea. Collected by 16C (his assistant).”",
+          B:"“23:50 – 15D two whiskeys. Pax says one is for his ‘friend’ in 14C.”",
+          C:"“00:10 – 14C bottled water. Delivered by S.L.” No other drinks logged for 14C."}},
+  medkit:{icon:"🧰", name:"Crew medical kit",
+    text:{A:"Every seal is intact and every item is accounted for.",
+          B:"Every seal is intact and every item is accounted for.",
+          C:"The kit log lists 1 midazolam ampoule and 1 syringe, but both are missing. The kit’s seal is a different colour from the official ones."}},
+  lav:{icon:"🚻", name:{A:"Lavatory trash",B:"Lavatory sink",C:"Behind the waste flap"},
+    text:{A:"A sugar packet dusted with white powder, a chip of a tablet stamped “Z 10”, and a torn scrap reading “…AUDIT – CONFIDENTIAL…”.",
+          B:"Crushed white residue on the sink edge, a paper towel that smells of whiskey, and a pharmacy pill-bottle cap.",
+          C:"An orange plastic needle cap, the kind that comes on a medical syringe."}},
+  briefcase:{icon:"💼", name:"Hale’s briefcase",
+    text:{A:"Wrapped in a grey staff cardigan with the Hale Dynamics logo. The folder slot labelled AUDIT is empty.",
+          B:"Zipped inside a garment bag tagged “M. REYES”. Inside are the original patent filings.",
+          C:"Pushed behind a crew trolley. The foam slot for the prototype chip drive is empty."}},
+  email:{icon:"📧", name:"Elena’s tablet",
+    text:{A:"An open email from Hale: “Elena, HR meeting Monday. The audit shows irregularities in accounts you managed. I’m sorry.”"}},
+  lorazepam:{icon:"🧴", name:"Pill bottle in Marcus’s bag",
+    text:{B:"Lorazepam (a strong sedative) prescribed to M. Reyes. The cap is missing and only a few tablets are left."}},
+  burner:{icon:"📱", name:"Hidden phone",
+    text:{C:"A cheap phone taped under the trolley. Texts from “K.V.”: “Drive secured? Half now, half on landing.” Reply: “Done. He’s out cold.”"}}
+};
+
+const LOCS = {
+  hale:{name:"Seat 14C · Victor Hale", icon:"😴", desc:"Victor Hale, CEO of Hale Dynamics, is slumped against the armrest, deeply asleep and breathing slowly. His briefcase is gone.",
+    clues:{A:["cup","notepad"],B:["cup","notepad"],C:["cup","notepad"]}},
+  okafor:{name:"Seat 14A · Dr. Okafor", icon:"👩🏾‍⚕️", who:"okafor", desc:"A neat window seat: a medical journal, a travel pillow, and a toiletry bag.",
+    clues:{A:["pills"],B:["pills"],C:["pills"]}},
+  cho:{name:"Seat 13C · Daniel Cho", icon:"🧑🏻‍💻", who:"cho", desc:"Laptop, three empty coffee cups, and a battered notebook.",
+    clues:{A:["notes"],B:["notes"],C:["notes"]}},
+  reyes:{name:"Seat 15D · Marcus Reyes", icon:"👨🏽‍💼", who:"reyes", desc:"An expensive leather carry-on is wedged under the seat in front.",
+    clues:{A:["lawsuit"],B:["lawsuit","lorazepam"],C:["lawsuit"]}},
+  elena:{name:"Seat 16C · Elena Vasquez", icon:"👩🏻‍💼", who:"elena", desc:"A tablet, a planner full of colour-coded tabs, and Victor’s spare reading glasses.",
+    clues:{A:["email"],B:[],C:[]}, empty:"A planner full of Victor’s meetings and a tablet showing his Monday slides. Nothing useful."},
+  fgalley:{name:"Forward Galley", icon:"☕", who:"sofia", desc:"Drink carts, a coffee maker, and a clipboard. Sofia keeps it spotless.",
+    clues:{A:["drinklog","medkit"],B:["drinklog","medkit"],C:["drinklog","medkit"]}},
+  flav:{name:"Forward Lavatory", icon:"🚻", desc:"A cramped lavatory. The fasten-seatbelt sign glows above the mirror.",
+    clues:{A:["lav"],B:["lav"],C:["lav"]}},
+  rcloset:{name:"Rear Coat Closet", icon:"🧥", desc:"A crew closet full of coats, garment bags, and a folded stroller.",
+    clues:{A:["briefcase"],B:["briefcase"],C:[]}, empty:"Coats, garment bags, and a stroller. Nothing out of place."},
+  rgalley:{name:"Rear Galley", icon:"🍱", desc:"Spare trolleys and ice drawers. Tom, the rear crew member, is dozing in his jump seat.",
+    clues:{A:[],B:[],C:["briefcase","burner"]}, empty:"Tom yawns: “Only passengers getting water back here all night.” You find nothing unusual."}
+};
+
+/* Questions. req = clue ids or "d:ID" deduction ids (all required). */
+const QS = [
+  {id:"o1",who:"okafor",q:"What did you notice when you checked on Hale?",
+   a:{A:"He’s sedated, not ill. His pulse is steady and his sleep is very deep. If I had to guess, it’s a Z-drug like zolpidem, taken in the last hour or two.",
+      B:"He’s sedated, and his breath smells of whiskey. Alcohol plus a benzodiazepine, I’d guess. Dangerous, but he’ll wake up groggy.",
+      C:"No alcohol on him at all. Whatever this was hit him fast. My guess is midazolam, which hospitals use. You can’t buy it at a pharmacy."}},
+  {id:"o2",who:"okafor",q:"Where were you around midnight?",
+   a:{A:"I went to the lavatory around 23:55 and left my bag on my seat. When I came back, his assistant was standing right by my row. She said she was ‘checking on Victor’.",
+      B:"Dozing, mostly. I remember the man across the aisle leaning over to clink glasses with Mr. Hale.",
+      C:"Reading. The flight attendant brought Mr. Hale a bottle of water around ten past twelve. He drank most of it straight away."}},
+  {id:"o3",who:"okafor",req:["pills"],q:"Why are there sleeping pills in your bag?",
+   a:{A:"Four are missing? I counted twelve at check-in and I haven’t taken any. Someone has been in my bag!",
+      B:"Count them yourself: all twelve are there. I never travel without them, but I didn’t take any tonight.",
+      C:"Count them yourself: all twelve are there. And believe me, zolpidem doesn’t knock someone out that fast."}},
+
+  {id:"r1",who:"reyes",q:"What’s your history with Victor Hale?",
+   a:"Victor and I built Hale Dynamics together. Then he shrank my shares and shoved me out. I’m suing him. That doesn’t make me a criminal."},
+  {id:"r2",who:"reyes",q:"Where were you around midnight?",
+   a:{A:"Watching a movie. I saw his assistant carry a cup of tea up the aisle. That’s all.",
+      B:"In my seat. Fine, I bought him a drink as a peace offering. He refused it, so I drank both.",
+      C:"Asleep from about 23:30, with earplugs and an eye mask."}},
+  {id:"r3",who:"reyes",req:["drinklog"],q:"The galley log mentions Hale’s drinks…",
+   a:{A:"It says his assistant collected his tea. I never went near it.",
+      B:"…All right, I passed him a glass. He took it to be polite. That doesn’t mean I put anything in it.",
+      C:"I didn’t order a thing all flight. Check the log."}},
+  {id:"r4",who:"reyes",req:["lorazepam"],q:"Why is your lorazepam bottle nearly empty and missing its cap?",
+   a:{B:"It’s my prescription, for anxiety. Do you know how stressful it is to sit near the man who robbed you? The cap must have fallen off somewhere."}},
+  {id:"r5",who:"reyes",req:["d:B1","d:B2"],q:"Confront him: “You drugged the whiskey.”",
+   a:{B:"(Long silence.) …He’d have buried those originals and I’d have lost everything. I only needed the papers. He was going to sleep through it anyway."}},
+
+  {id:"s1",who:"sofia",q:"What did you serve Hale tonight?",
+   a:{A:"He ordered chamomile tea around midnight. His assistant offered to take it to him herself. She said she’d add honey the way he likes it.",
+      B:"Nothing directly. The gentleman in 15D ordered two whiskeys and said one was for his friend.",
+      C:"Just a bottle of water, around ten past twelve. Sealed, straight from the cart."}},
+  {id:"s2",who:"sofia",q:"Did you notice anything odd tonight?",
+   a:{A:"The doctor in 14A went to the lavatory, and the assistant was hovering near her row. I didn’t think much of it.",
+      B:"Mr. Reyes came out of the lavatory just before ordering, wiping his hands. He seemed jumpy.",
+      C:"Nothing. It was a very quiet night. I found Mr. Hale when I was collecting rubbish and called for help right away."}},
+  {id:"s3",who:"sofia",req:["medkit"],q:"Tell me about the medical kit.",
+   a:{A:"It’s sealed. I checked it when the doctor asked for a blood-pressure cuff.",
+      B:"It’s sealed. I checked it when the doctor asked for a blood-pressure cuff.",
+      C:"The seal…? I must have logged it wrong. The paperwork is always a mess on long flights."}},
+  {id:"s4",who:"sofia",req:["burner"],q:"Whose phone is taped under the rear trolley?",
+   a:{C:"Not mine! Anyone could reach that trolley. Tom’s back there all night. Ask him."}},
+  {id:"s5",who:"sofia",req:["d:C3"],q:"Confront her: “Kestrel paid you.”",
+   a:{C:"(Her hands are shaking.) …Fifty thousand for one little drive. He was rude to me all the way from Singapore. Nobody was supposed to get hurt."}},
+
+  {id:"c1",who:"cho",q:"Why are you on this flight?",
+   a:"Same reason as Hale: his big Monday announcement. I think Hale Dynamics is cooking its books, and I want to be in the room when it comes out."},
+  {id:"c2",who:"cho",q:"Where were you around midnight?",
+   a:{A:"Typing. I saw his assistant fetch a cup from the galley. She went into the lavatory with it first, which is odd with a hot drink.",
+      B:"I had headphones on and was writing. I did hear someone behind me toast ‘to old times’. It sounded sarcastic.",
+      C:"Asleep. Sorry, I wasn’t much help."}},
+  {id:"c3",who:"cho",req:["notes"],q:"Explain the notes in your notebook.",
+   a:{A:"E.V. is Elena Vasquez. She was my source. Last week she went silent and told me Hale had found out and was going to pin the fraud on her.",
+      B:"I had a source inside the company, but they went quiet. I won’t name them. Ask Reyes who actually invented that chip.",
+      C:"Kestrel Ventures wants Hale’s prototype badly. I heard they’re paying someone who travels with him. Someone nobody would suspect."}},
+
+  {id:"e1",who:"elena",q:"How long have you worked for Hale?",
+   a:"Six years. I book his flights, his hotels, his whole life. He’s demanding, but I would never hurt him."},
+  {id:"e2",who:"elena",q:"Where were you around midnight?",
+   a:{A:"In my seat the whole time.",
+      B:"Asleep. Victor told me to rest before Monday.",
+      C:"In my seat, working on Victor’s slides. I didn’t move."}},
+  {id:"e3",who:"elena",req:["drinklog"],q:"Did you bring Hale anything to drink?",
+   a:{A:"…Okay, yes, I fetched his tea. I do that on every flight! That’s my job.",
+      B:"No. On flights Victor orders for himself.",
+      C:"No. On flights Victor orders for himself."}},
+  {id:"e4",who:"elena",req:["email","d:A2"],q:"Confront her: “You knew about the audit.”",
+   a:{A:"(Her eyes fill.) He did the fraud, and he was going to put my name on it. Six years. I just needed the audit file gone before Monday…"}}
+];
+
+const DEDS = {
+  A:[{id:"A1",pair:["pills","lav"],title:"Stolen sleeping pills",text:"Pills were taken from Dr. Okafor’s bag while she was in the lavatory, then crushed into a sugar packet."},
+     {id:"A2",pair:["cup","drinklog"],title:"The tea was the weapon",text:"The sedative was in the chamomile tea, and Elena carried that tea to Hale."},
+     {id:"A3",pair:["email","briefcase"],title:"The audit had to vanish",text:"The audit would have blamed Elena. Its folder is gone, and the briefcase was wrapped in a staff cardigan."}],
+  B:[{id:"B1",pair:["cup","drinklog"],title:"A poisoned peace offering",text:"Hale’s whiskey came from Marcus, who ordered both drinks."},
+     {id:"B2",pair:["lorazepam","lav"],title:"Prepared in the lavatory",text:"Marcus crushed his own lorazepam in the lavatory before ordering. The cap from his bottle was left behind."},
+     {id:"B3",pair:["lawsuit","briefcase"],title:"The originals",text:"Marcus’s lawsuit depends on the original patent filings, and the briefcase holding them was in his garment bag."}],
+  C:[{id:"C1",pair:["cup","medkit"],title:"Needle through the cap",text:"Midazolam from the crew medical kit was injected through the water bottle’s cap."},
+     {id:"C2",pair:["lav","medkit"],title:"The missing syringe",text:"The needle cap in the lavatory comes from the syringe missing from the crew kit. Only crew can open that kit."},
+     {id:"C3",pair:["burner","notes"],title:"Kestrel’s inside agent",text:"Kestrel Ventures paid someone close to Hale. The hidden phone in the crew trolley is how they kept in touch."}]
+};
+
+const HOW = {tea:"Zolpidem crushed into his tea", whiskey:"Lorazepam mixed into a whiskey", water:"Midazolam injected into his water bottle", meal:"Something slipped into his meal", direct:"Injected directly while he slept"};
+const WHY = {audit:"To destroy an audit that would frame them", patents:"To grab patent papers for a lawsuit", rival:"Paid by a rival company to steal the prototype", expose:"To stop a damaging news story", grudge:"A personal grudge about how he treated them"};
+
+const SOL = {
+  A:{who:"elena",how:"tea",why:"audit",
+     story:"Victor Hale was about to blame his own accounting fraud on Elena Vasquez, and she had seen the audit that named her. At 23:55, while Dr. Okafor was in the lavatory, Elena took four zolpidem tablets from the doctor’s unattended bag. At 00:05 she collected Victor’s chamomile tea, slipped into the lavatory, crushed the pills in a sugar packet, and stirred them in. Once he was asleep, she took the briefcase, tore up the audit file, and hid the case in the rear closet wrapped in her staff cardigan. Her ‘I never left my seat’ story fell apart against the galley log and two witnesses."},
+  B:{who:"reyes",how:"whiskey",why:"patents",
+     story:"Marcus Reyes’s lawsuit depended on the original patent filings, and Victor kept them in his briefcase. At 23:40 Marcus crushed his own lorazepam in the lavatory, leaving residue and the bottle cap behind. At 23:50 he ordered two whiskeys, spiked one, and handed it across the aisle with a sarcastic ‘to old times’. Victor drank it. Marcus claimed Victor refused the drink, but the tumbler was still on Victor’s tray. Once Victor was out, Marcus zipped the briefcase into his own garment bag in the rear closet."},
+  C:{who:"sofia",how:"water",why:"rival",
+     story:"Sofia Lindqvist had been bought by Kestrel Ventures to steal Hale’s prototype chip drive. She took midazolam and a syringe from the crew medical kit and resealed the kit with a fake seal. Then she injected the drug through the cap of a ‘sealed’ water bottle and served it at 00:10. The fast-acting drug knocked Victor out within minutes. She took the drive, hid the empty briefcase behind a rear-galley trolley, texted her handler on a hidden phone, and then ‘discovered’ the victim herself to look helpful."}
+};
+
+/* =========================  STATE  ========================= */
+const KEY = "lastPassenger.v1";
+let st = null, tab = "cabin", sel = null, view = "intro";
+let accuse = {who:null,how:null,why:null};
+
+function fresh(){
+  const scen = ["A","B","C"][Math.floor(Math.random()*3)];
+  return {scen, time:0, clues:[], searched:[], asked:[], deds:[], tried:[], seenClues:0, done:false, result:null, played:(st&&st.played)||0};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.scen) return s; }catch(e){} return null; }
+
+const T = x => (x && typeof x === "object") ? x[st.scen] : x;
+const has = id => id.startsWith("d:") ? st.deds.includes(id.slice(2)) : st.clues.includes(id);
+const qAvail = q => T(q.a) !== undefined && (!q.req || q.req.every(has));
+const left = () => Math.max(0, TOTAL - st.time);
+const outOfTime = () => st.time >= TOTAL;
+function fmt(min){ const t = START_MIN + min; const h = Math.floor(t/60)%24, m = t%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
+function newQFor(who){ return QS.filter(q => q.who===who && qAvail(q) && !st.asked.includes(q.id)).length; }
+
+/* =========================  RENDER  ========================= */
+const $app = document.getElementById("app");
+const $sheet = document.getElementById("sheet"), $sheetIn = document.getElementById("sheetIn");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  if(view==="intro") return renderIntro();
+  if(view==="result") return renderResult();
+  const unseen = st.clues.length - st.seenClues;
+  const pct = Math.min(100, st.time/TOTAL*100);
+  $app.innerHTML = `
+  <header>
+    <div class="flight">Meridian Air 88 · Singapore → San Francisco</div>
+    <div class="hrow"><div class="clock">${fmt(st.time)}</div>
+      <div class="timebar"><i style="width:${pct}%"></i></div>
+      <div class="left">${outOfTime() ? "Landed" : Math.floor(left()/60)+"h "+String(left()%60).padStart(2,"0")+"m to landing"}</div></div>
+  </header>
+  <main id="main">${ {cabin:cabinHTML, people:peopleHTML, notes:notesHTML, accuse:accuseHTML}[tab]() }</main>
+  <nav>
+    ${navBtn("cabin","✈️","Cabin")}
+    ${navBtn("people","🕵️","Suspects", QS.some(q=>qAvail(q)&&!st.asked.includes(q.id)) ? "•":"")}
+    ${navBtn("notes","📒","Notebook", unseen>0 ? unseen : "")}
+    ${navBtn("accuse","⚖️","Accuse")}
+  </nav>`;
+}
+function navBtn(id, ic, label, badge){
+  return `<button data-tab="${id}" class="${tab===id?"on":""}"><span class="ic">${ic}</span>${label}${badge!==undefined&&badge!==""?`<span class="badge">${badge}</span>`:""}</button>`;
+}
+
+function seatBtn(loc, cls, content){
+  const L = LOCS[loc];
+  const searched = st.searched.includes(loc);
+  const nq = L.who ? newQFor(L.who) : 0;
+  return `<button class="seat ${cls}" data-loc="${loc}" aria-label="${esc(L.name)}">${content}${nq?'<span class="dot"></span>':""}${searched?'<span class="chk">✓</span>':""}</button>`;
+}
+function spotBtn(loc, label){
+  const L = LOCS[loc];
+  const searched = st.searched.includes(loc);
+  const nq = L.who ? newQFor(L.who) : 0;
+  return `<button class="spot" data-loc="${loc}"><span class="e">${L.icon}</span>${label}${nq?'<span class="dot"></span>':""}${searched?'<span class="chk">✓</span>':""}</button>`;
+}
+function cabinHTML(){
+  const p = '<div class="seat p">💤</div>';
+  const blank = '<div class="seat p"></div>';
+  const row = (n, cells) => `<div class="row"><div class="rn">${n}</div>${cells.slice(0,3).join("")}<div></div>${cells.slice(3).join("")}</div>`;
+  return `
+  <p class="hint">Tap a highlighted seat or area to search it or question someone.</p>
+  <div class="plane">
+    <div class="cockpit">COCKPIT · LOCKED</div>
+    <div class="zone">${spotBtn("fgalley","Forward<br>Galley")}${spotBtn("flav","Forward<br>Lavatory")}</div>
+    ${row(12,[p,p,p,p,p,p])}
+    ${row(13,[p,p,seatBtn("cho","sus","🧑🏻‍💻"),p,blank,p])}
+    ${row(14,[seatBtn("okafor","sus","👩🏾‍⚕️"),blank,seatBtn("hale","vic","😴"),p,p,p])}
+    ${row(15,[p,p,'<div class="seat you">YOU</div>',seatBtn("reyes","sus","👨🏽‍💼"),p,p])}
+    ${row(16,[p,blank,seatBtn("elena","sus","👩🏻‍💼"),p,p,p])}
+    ${row(17,[p,p,p,p,p,blank])}
+    <div class="rn" style="text-align:center;margin:6px 0">⋮ rows 18–40, passengers asleep ⋮</div>
+    <div class="zone">${spotBtn("rcloset","Rear<br>Closet")}${spotBtn("rgalley","Rear<br>Galley")}</div>
+  </div>
+  <div class="legend"><span style="--c:var(--red)">Victim</span><span style="--c:var(--amber)">Suspect</span><span style="--c:var(--green)">You</span><span style="--c:var(--amber);">● New questions</span></div>
+  <p class="hint" style="margin-top:12px">Searching takes ${SEARCH_COST} min · Each question takes ${ASK_COST} min · Connecting clues is free</p>`;
+}
+
+function peopleHTML(){
+  return `<p class="hint">Tap a suspect to question them. Finding clues unlocks new questions.</p>` +
+  Object.entries(SUS).map(([id,s]) => {
+    const n = newQFor(id);
+    return `<button class="person" data-talk="${id}"><div class="face">${s.face}</div><div><b>${s.name}</b><span class="small dim">${s.role} · ${s.seat}</span></div>${n?`<span class="newq">${n} new</span>`:""}</button>`;
+  }).join("");
+}
+
+function notesHTML(){
+  st.seenClues = st.clues.length; save();
+  setTimeout(()=>{ const b=document.querySelector('[data-tab="notes"] .badge'); if(b) b.remove(); },0);
+  const D = DEDS[st.scen];
+  const clues = st.clues.length ? st.clues.map(id => {
+    const c = CLUES[id];
+    return `<button class="clue ${sel===id?"sel":""}" data-clue="${id}"><span class="tag">${c.icon}</span><b>${esc(T(c.name))}</b>${esc(T(c.text))}</button>`;
+  }).join("") : `<div class="card dim">No clues yet. Search locations in the Cabin tab.</div>`;
+  const deds = st.deds.length ? st.deds.map(id => { const d = D.find(x=>x.id===id); return `<div class="ded"><b>💡 ${esc(d.title)}</b>${esc(d.text)}</div>`; }).join("")
+    : `<div class="dim small">No deductions yet.</div>`;
+  return `
+    <h3 style="margin-top:0">Deductions · ${st.deds.length} / ${D.length}</h3>${deds}
+    <h3>Evidence · ${st.clues.length}</h3>
+    <p class="hint">Tap two clues to connect them. If they’re linked, you’ll make a deduction. It’s free.</p>
+    ${clues}`;
+}
+
+function accuseHTML(){
+  const chips = (key, opts) => `<div class="chips">${Object.entries(opts).map(([k,v]) => `<button class="chip ${accuse[key]===k?"on":""}" data-acc="${key}" data-val="${k}">${esc(v)}</button>`).join("")}</div>`;
+  const ready = accuse.who && accuse.how && accuse.why;
+  return `
+    <div class="card small">${outOfTime() ? "<b>The plane has landed.</b> Police are boarding. You must name the culprit now." : "When you’re ready, name the culprit. <b>You only get one accusation.</b> Making it ends the case."}</div>
+    <h3>Who did it?</h3>${chips("who", Object.fromEntries(Object.entries(SUS).map(([k,s])=>[k,s.face+" "+s.name])))}
+    <h3>How?</h3>${chips("how", HOW)}
+    <h3>Why?</h3>${chips("why", WHY)}
+    <button class="btn" data-act="accuse" ${ready?"":"disabled"}>Make the accusation</button>`;
+}
+
+function renderIntro(){
+  const saved = load();
+  $app.innerHTML = `<div class="intro">
+    <div style="font-size:54px">✈️🕵️</div>
+    <div class="title">The Last<br><span>Passenger</span></div>
+    <p class="dim small">An offline mystery for long flights</p>
+    <div class="card" style="margin-top:18px">
+      <p><b>01:00, somewhere over the Pacific.</b></p>
+      <p>A flight attendant shakes you awake. Victor Hale, the tech CEO in seat 14C, is slumped over and won’t wake up. A doctor on board says he’s been <b>drugged</b>. His briefcase has <b>vanished</b>.</p>
+      <p>The captain knows you’re a retired detective. We land in San Francisco at <b>07:00</b>, and police will arrest whoever you name.</p>
+      <p style="margin:0">Find out <b>who</b> did it, <b>how</b>, and <b>why</b>.</p>
+    </div>
+    ${saved && !saved.done ? `<button class="btn" data-act="continue">Continue case (${fmt(saved.time)})</button><button class="btn2" data-act="new" style="text-align:center">Start a new case</button>` : `<button class="btn" data-act="new">Begin investigation</button>`}
+    <button class="btn2" data-act="howto" style="text-align:center">How to play</button>
+  </div>`;
+}
+
+function renderResult(){
+  const r = st.result, S = SOL[st.scen];
+  const score = (r.who===S.who) + (r.how===S.how) + (r.why===S.why);
+  const stars = "★".repeat(score) + "☆".repeat(3-score);
+  const verdict = r.who!==S.who ? "The wrong person is in handcuffs…" : score===3 ? "Case closed. Brilliant work, Detective." : "You caught the culprit, but the case has holes.";
+  const line = (label, ok, guess, truth) => `<div class="res"><span>${label}</span><span class="${ok?"ok":"bad"}">${ok?"✓ Correct":"✗ Wrong"}</span></div>${ok?"":`<div class="small dim" style="padding:4px 0 6px">You said: ${esc(guess)}<br>Truth: ${esc(truth)}</div>`}`;
+  $app.innerHTML = `<div class="intro">
+    <div class="title" style="text-align:center;font-size:28px">${verdict}</div>
+    <div class="stars" style="color:var(--amber)">${stars}</div>
+    <div class="card">
+      ${line("Culprit", r.who===S.who, SUS[r.who].name, SUS[S.who].name)}
+      ${line("Method", r.how===S.how, HOW[r.how], HOW[S.how])}
+      ${line("Motive", r.why===S.why, WHY[r.why], WHY[S.why])}
+      <div class="res"><span>Deductions</span><span>${st.deds.length} / 3</span></div>
+      <div class="res" style="border:0"><span>Time used</span><span>${Math.floor(st.time/60)}h ${st.time%60}m</span></div>
+    </div>
+    <h3>What really happened</h3>
+    <div class="card" style="font-size:15px">${esc(S.story)}</div>
+    <p class="small dim" style="text-align:center">Each new case picks a different culprit, so you can play again.</p>
+    <button class="btn" data-act="new">Play a new case</button>
+  </div>`;
+}
+
+/* =========================  SHEETS  ========================= */
+function openSheet(html){ $sheetIn.innerHTML = `<div class="grab"></div><button class="close" data-act="close" aria-label="Close">✕</button>` + html; $sheet.classList.add("open"); $sheetIn.scrollTop = 0; }
+function closeSheet(){ $sheet.classList.remove("open"); }
+let sheetCtx = null;
+
+function showLoc(loc){
+  sheetCtx = {type:"loc", id:loc};
+  const L = LOCS[loc], searched = st.searched.includes(loc);
+  const found = L.clues[st.scen];
+  let body = `<h2>${L.icon} ${esc(L.name)}</h2><p class="dim">${esc(L.desc)}</p>`;
+  if(searched){
+    body += `<h3>Search results</h3>` + (found.length ? found.map(id=>{const c=CLUES[id];return `<div class="clue"><span class="tag">${c.icon}</span><b>${esc(T(c.name))}</b>${esc(T(c.text))}</div>`;}).join("") : `<div class="card dim">${esc(L.empty||"Nothing useful here.")}</div>`);
+  } else {
+    body += `<button class="btn" data-act="search" data-loc="${loc}" ${outOfTime()?"disabled":""}>🔍 Search (${SEARCH_COST} min)</button>`;
+  }
+  if(L.who){
+    const s = SUS[L.who], n = newQFor(L.who);
+    body += `<button class="person" style="margin-top:14px" data-talk="${L.who}"><div class="face">${s.face}</div><div><b>Talk to ${s.name}</b><span class="small dim">${s.role}</span></div>${n?`<span class="newq">${n} new</span>`:""}</button>`;
+  }
+  openSheet(body);
+}
+
+function showTalk(who, scrollEnd){
+  sheetCtx = {type:"talk", id:who};
+  const s = SUS[who];
+  const qs = QS.filter(q => q.who===who && qAvail(q));
+  const asked = qs.filter(q => st.asked.includes(q.id)).sort((a,b)=>st.asked.indexOf(a.id)-st.asked.indexOf(b.id));
+  const open = qs.filter(q => !st.asked.includes(q.id));
+  let body = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="face">${s.face}</div><div><h2 style="margin:0">${s.name}</h2><span class="small dim">${s.role} · ${s.seat}</span></div></div><p class="small dim">${esc(s.bio)}</p>`;
+  body += asked.map(q => `<div class="qa"><div class="q">You: ${esc(q.q)}</div><div class="a">${esc(T(q.a))}</div></div>`).join("");
+  body += open.length ? `<h3>Ask</h3>` + open.map(q => `<button class="btn2" data-ask="${q.id}" ${outOfTime()?"disabled":""}>${esc(q.q)}<span class="cost">${ASK_COST}m</span></button>`).join("")
+                      : `<p class="small dim" style="margin-top:12px">No more questions for now. New clues may unlock more.</p>`;
+  openSheet(body);
+  if(scrollEnd){ const qa=$sheetIn.querySelectorAll(".qa"); if(qa.length) qa[qa.length-1].scrollIntoView({block:"start"}); }
+}
+
+function showHowTo(){
+  sheetCtx = {type:"howto"};
+  openSheet(`<h2>How to play</h2>
+  <p><b>✈️ Cabin:</b> Tap highlighted seats and areas. <b>Search</b> them for clues or <b>talk</b> to the suspect there.</p>
+  <p><b>🕵️ Suspects:</b> Question people. Clues you find unlock new questions, and an amber dot means new questions are available.</p>
+  <p><b>📒 Notebook:</b> Tap two clues that belong together to make a <b>deduction</b>. Wrong guesses cost nothing.</p>
+  <p><b>⏱ Time:</b> You have 6 hours until landing. Searches take ${SEARCH_COST} min and questions take ${ASK_COST} min. You can’t do everything, so choose carefully.</p>
+  <p><b>⚖️ Accuse:</b> Name the culprit, the method, and the motive. You get one try, and you earn a star for each correct answer.</p>
+  <p class="small dim">Your progress saves automatically. Each new case has a different culprit. Works fully offline.</p>
+  <button class="btn" data-act="close">Got it</button>`);
+}
+
+function modal(title, text, emoji){
+  sheetCtx = {type:"modal"};
+  openSheet(`<div style="text-align:center;font-size:44px">${emoji||"💡"}</div><h2 style="text-align:center">${esc(title)}</h2><p style="text-align:center">${esc(text)}</p><button class="btn" data-act="close">Continue</button>`);
+}
+
+let toastT;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+function buzz(){ try{ navigator.vibrate && navigator.vibrate(15); }catch(e){} }
+
+/* =========================  ACTIONS  ========================= */
+function spend(min){
+  const before = outOfTime();
+  st.time = Math.min(TOTAL, st.time + min);
+  save();
+  if(!before && outOfTime()){
+    setTimeout(()=>{ tab="accuse"; render(); modal("Wheels down", "The plane lands at 07:00 and police are boarding. Make your accusation now.", "🛬"); }, 400);
+  }
+}
+
+function doSearch(loc){
+  if(st.searched.includes(loc) || outOfTime()) return;
+  st.searched.push(loc);
+  const found = LOCS[loc].clues[st.scen].filter(id => !st.clues.includes(id));
+  st.clues.push(...found);
+  spend(SEARCH_COST);
+  buzz();
+  toast(found.length ? `Found ${found.length} clue${found.length>1?"s":""} → Notebook` : "Nothing useful here.");
+  render(); showLoc(loc);
+}
+
+function doAsk(qid){
+  if(st.asked.includes(qid) || outOfTime()) return;
+  const q = QS.find(x=>x.id===qid);
+  st.asked.push(qid);
+  spend(ASK_COST);
+  render(); showTalk(q.who, true);
+}
+
+function tryConnect(a, b){
+  const key = [a,b].sort().join("+");
+  const d = DEDS[st.scen].find(x => x.pair.slice().sort().join("+") === key);
+  sel = null;
+  if(d && !st.deds.includes(d.id)){
+    st.deds.push(d.id); save(); buzz();
+    render();
+    modal("Deduction: " + d.title, d.text, "💡");
+  } else if(d){
+    toast("You’ve already connected these.");
+    render();
+  } else {
+    if(!st.tried.includes(key)){ st.tried.push(key); save(); }
+    toast("These don’t seem connected.");
+    render();
+  }
+}
+
+function doAccuse(){
+  st.result = {...accuse}; st.done = true; st.played = (st.played||0)+1; save();
+  view = "result"; closeSheet(); render(); window.scrollTo(0,0);
+}
+
+function newGame(){
+  st = fresh(); save(); accuse = {who:null,how:null,why:null}; tab = "cabin"; sel = null; view = "game";
+  render(); showHowTo();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button"); if(!el) return;
+  const d = el.dataset;
+  if(d.tab){ tab = d.tab; sel = null; render(); document.getElementById("main").scrollTop = 0; return; }
+  if(d.loc && !d.act){ showLoc(d.loc); return; }
+  if(d.talk){ showTalk(d.talk); return; }
+  if(d.ask){ doAsk(d.ask); return; }
+  if(d.clue){
+    if(!sel){ sel = d.clue; render(); toast("Now tap a second clue to connect"); }
+    else if(sel === d.clue){ sel = null; render(); }
+    else tryConnect(sel, d.clue);
+    return;
+  }
+  if(d.acc){ accuse[d.acc] = d.val; const m=document.getElementById("main"), y=m.scrollTop; render(); document.getElementById("main").scrollTop=y; return; }
+  switch(d.act){
+    case "close": closeSheet(); render(); break;
+    case "search": doSearch(d.loc); break;
+    case "new": if(view==="intro" && load() && !load().done && !confirm("Abandon the current case and start a new one?")) return; newGame(); break;
+    case "continue": st = load(); view = "game"; render(); break;
+    case "howto": showHowTo(); break;
+    case "accuse":
+      if(confirm(`Accuse ${SUS[accuse.who].name}? You only get one try.`)) doAccuse();
+      break;
+  }
+});
+$sheet.addEventListener("click", e => { if(e.target === $sheet){ closeSheet(); render(); } });
+
+/* =========================  BOOT  ========================= */
+st = load();
+if(st && st.done && st.result){ view = "intro"; }
+render();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
